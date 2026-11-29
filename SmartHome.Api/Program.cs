@@ -41,10 +41,17 @@ if (app.Environment.IsDevelopment())
 		    ? Results.Ok("Database reachable")
 		    : Results.Problem("Database not reachable"));
     
-	app.MapGet("/test", (UrbanApiPoller poller) => poller.Latest);
+	app.MapGet("/test", (UrbanApiPoller poller) => poller.Latest.Values);
 }
 
 app.MapGet("/", () => "Hello World!");
+
+// Laatste meting van alle meetpunten.
+app.MapGet("/devices/latest", (UrbanApiPoller poller) => poller.Latest.Values);
+
+// Historische metingen van één meetpunt (nieuwste eerst).
+app.MapGet("/devices/{deviceId}/telemetry", (string deviceId, UrbanApiPoller poller) =>
+	poller.Telemetry.TryGetValue(deviceId, out var history) ? Results.Ok(history) : Results.NotFound());
 
 
 app.Run();
