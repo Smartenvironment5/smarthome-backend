@@ -30,7 +30,7 @@ db-reset:
 	docker compose up -d --wait
 
 migrate name:
-	dotnet ef migrations add {{name}} --project src/SmartHome.Api
+	dotnet ef migrations add {{name}} --project SmartHome.Api
 
 db-update:
-	dotnet ef database update --project src/SmartHome.Api
+	dotnet ef database update --project SmartHome.Api
