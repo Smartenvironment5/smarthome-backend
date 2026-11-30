@@ -22,8 +22,20 @@ builder.Services.AddHttpClient<UrbanApiClient>(c =>
 
 builder.Services.AddSingleton<UrbanApiPoller>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<UrbanApiPoller>());
+builder.Services.AddCors(options =>
+
+{
+    options.AddPolicy("Frontend", policy =>
+    {
+        policy.WithOrigins("http://localhost:5173")
+              .AllowAnyHeader()
+              .AllowAnyMethod();
+    });
+});
 
 var app = builder.Build();
+
+app.UseCors("Frontend");
 
 ILoggerFactory loggerFactory = LoggerFactory.Create(builder => builder.AddConsole());
 
