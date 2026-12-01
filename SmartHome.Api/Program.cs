@@ -1,32 +1,15 @@
-using System.Net;
-
 using Azure;
 
-using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 using SmartHome.Api;
 using SmartHome.Api.Clients;
 using SmartHome.Api.Data;
-using SmartHome.Api.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<AppDbContext>(options =>
 	options.UseNpgsql(builder.Configuration.GetConnectionString("smarthome")));
-
-builder.Services.AddCors();
-builder.Services.AddAuthorization(options =>
-{
-	// Can add policies  here, commented out since 1 to 1 role-policy is useless
-	
-	// options.AddPolicy("AdminOnly", policy => policy.RequireRole(AppRoles.Admin));
-	// options.AddPolicy("ParentOnly", policy => policy.RequireRole(AppRoles.Parent));
-});
-builder.Services
-	.AddIdentityApiEndpoints<User>()
-	.AddEntityFrameworkStores<AppDbContext>();
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
@@ -40,11 +23,19 @@ builder.Services.AddHttpClient<UrbanApiClient>(c =>
 builder.Services.AddSingleton<UrbanApiPoller>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<UrbanApiPoller>());
 
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("Frontend", policy =>
+    {
+        policy.WithOrigins("http://localhost:5173")
+              .AllowAnyHeader()
+              .AllowAnyMethod();
+    });
+});
+
 var app = builder.Build();
 
-// Create the app roles in aspnet identity
-var roleManager = app.Services.GetRequiredService<RoleManager<IdentityRole>>();
-await RoleSeeder.SeedRolesAsync(roleManager);
+app.UseCors("Frontend");
 
 ILoggerFactory loggerFactory = LoggerFactory.Create(builder => builder.AddConsole());
 
@@ -52,8 +43,6 @@ if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
-
-    app.UseCors("Spa");
     
     using var scope = app.Services.CreateScope();
     //scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.Migrate();
@@ -68,9 +57,6 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapGet("/", () => "Hello World!");
-
-app.MapGet("/admin", () => "Admin dashboard!!")
-	.RequireAuthorization();
 
 
 app.Run();
