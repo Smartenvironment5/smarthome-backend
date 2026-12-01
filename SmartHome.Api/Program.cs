@@ -22,8 +22,8 @@ builder.Services.AddHttpClient<UrbanApiClient>(c =>
 
 builder.Services.AddSingleton<UrbanApiPoller>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<UrbanApiPoller>());
-builder.Services.AddCors(options =>
 
+builder.Services.AddCors(options =>
 {
     options.AddPolicy("Frontend", policy =>
     {
