@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Identity;
 
 using SmartHome.Api.Models;
 
-namespace SmartHome.Api;
+namespace SmartHome.Api.Data;
 
 public class RoleSeeder
 {

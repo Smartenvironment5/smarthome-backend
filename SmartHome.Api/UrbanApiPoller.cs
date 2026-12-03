@@ -1,12 +1,14 @@
 ﻿using System.Diagnostics;
 
+using Microsoft.AspNetCore.Mvc;
+
 using SmartHome.Api.Clients;
 
 namespace SmartHome.Api;
 
-public class UrbanApiPoller(UrbanApiClient client, ILogger<UrbanApiPoller> logger) : BackgroundService
+public class UrbanApiPoller(ILogger<UrbanApiPoller> logger, UrbanClient client) : BackgroundService
 {
-	public UrbanData? Latest { get; private set; }
+	public UrbanClient.UrbanData? Latest { get; private set; }
 
 	protected override async Task ExecuteAsync(CancellationToken ct)
 	{
@@ -15,7 +17,7 @@ public class UrbanApiPoller(UrbanApiClient client, ILogger<UrbanApiPoller> logge
 		{
 			try
 			{
-				Latest = await client.GetLatestAsync("urban-sense-rijswijk-01", ct);
+				Latest = await client.GetUrbanData("urban-sense-rijswijk-01/latest");
 				if (Latest != null) logger.LogInformation("Latest: {Data}", Latest);
 			}
 			catch (Exception ex) when (ex is not OperationCanceledException)
@@ -26,28 +28,3 @@ public class UrbanApiPoller(UrbanApiClient client, ILogger<UrbanApiPoller> logge
 		while (await timer.WaitForNextTickAsync(ct));
 	}
 }
-
-// {
-// "deviceId": "urban-sense-rijswijk-01",
-// "deviceName": "Meetpunt 01",
-// "msgCount": 42,
-// "timestamp": "2026-09-11T14:59:14.000Z",
-// "temperature": 22.04,
-// "temperatureUnit": "C",
-// "pressure": 1021.32,
-// "pressureUnit": "hPa",
-// "humidity": 67.36,
-// "humidityUnit": "percent"
-// }
-
-public record UrbanData(
-	string deviceId,
-	string deviceName,
-	int msgCount,
-	DateTime timestamp,
-	double temperature,
-	string temperatureUnit,
-	double pressure,
-	string pressureUnit,
-	double humidity,
-	String humidityUnit);
