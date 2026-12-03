@@ -3,11 +3,11 @@ using Azure;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
-using SmartHome.Api;
+using SmartHome.Api.BackgroundServices;
 using SmartHome.Api.Abstractions;
 using SmartHome.Api.Clients;
 using SmartHome.Api.Data;
-using SmartHome.Api.Migrations;
+using SmartHome.Api.Endpoints;
 using SmartHome.Api.Models;
 using SmartHome.Api.Services;
 
@@ -58,7 +58,11 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-builder.Services.AddHttpClient<UrbanClient>();
+builder.Services.AddHttpClient<UrbanApiClient>(options =>
+{
+	options.BaseAddress = new Uri("https://urban-sense-api.azure-api.net/urban-sense/");
+	options.DefaultRequestHeaders.Add("Ocp-Apim-Subscription-Key", builder.Configuration["UrbanSense:Key"]);
+});
 builder.Services.AddSingleton<UrbanApiPoller>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<UrbanApiPoller>());
 
@@ -98,12 +102,9 @@ if (app.Environment.IsDevelopment())
 app.MapGet("/", () => "Hello World!");
 app.MapAuthEndpoints();
 
-// Laatste meting van alle meetpunten.
 app.MapGet("/devices/latest", (UrbanApiPoller poller) => poller.Latest.Values);
 
-// Historische metingen van één meetpunt (nieuwste eerst).
 app.MapGet("/devices/{deviceId}/telemetry", (string deviceId, UrbanApiPoller poller) =>
 	poller.Telemetry.TryGetValue(deviceId, out var history) ? Results.Ok(history) : Results.NotFound());
-
 
 app.Run();

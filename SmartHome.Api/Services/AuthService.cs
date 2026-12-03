@@ -44,14 +44,14 @@ public class AuthService(
 			return RegisterResult.Failure(createResult.Errors.Select(e => e.Description));
 		}
 
-		var roleResult = await userManager.AddToRoleAsync(user, Roles.Parent);
+		var roleResult = await userManager.AddToRoleAsync(user, AppRoles.Parent);
 		if (!roleResult.Succeeded)
 		{
 			await userManager.DeleteAsync(user);
 			return RegisterResult.Failure(roleResult.Errors.Select(e => e.Description));
 		}
 
-		return RegisterResult.Success(new UserInfoDto(user.Email!, [Roles.Parent]));
+		return RegisterResult.Success(new UserInfoDto(user.Email!, [AppRoles.Parent]));
 	}
 
     public async Task<UserInfoDto?> LoginAsync(LoginDto dto)

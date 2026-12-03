@@ -6,7 +6,7 @@ using SmartHome.Api.Dtos.Auth;
 using SmartHome.Api.Abstractions;
 using SmartHome.Api.Models;
 
-namespace SmartHome.Api.Migrations;
+namespace SmartHome.Api.Endpoints;
 
 public static class AuthEndpoints
 {
@@ -24,7 +24,7 @@ public static class AuthEndpoints
 					["registratie"] = result.Errors.ToArray()
 				});
 		})
-		.RequireAuthorization(new AuthorizeAttribute { Roles = Roles.Admin });
+		.RequireAuthorization(new AuthorizeAttribute { Roles = AppRoles.Admin });
 
 		group.MapPost("/login", async (LoginDto dto, IAuthService service) =>
 			await service.LoginAsync(dto) is { } user
