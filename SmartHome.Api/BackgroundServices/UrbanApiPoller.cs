@@ -25,6 +25,11 @@ public class UrbanApiPoller(UrbanApiClient client, ILogger<UrbanApiPoller> logge
 		}
 		while (await timer.WaitForNextTickAsync(ct));
 	}
+
+	private void UpdateDevices()
+	{
+		
+	}
 }
 
 // {
