@@ -66,6 +66,10 @@ builder.Services.AddHttpClient<UrbanApiClient>(options =>
 builder.Services.AddSingleton<UrbanApiPoller>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<UrbanApiPoller>());
 
+// Weer-API (Open-Meteo): gratis, geen key nodig
+builder.Services.AddHttpClient("weer", c =>
+	c.BaseAddress = new Uri("https://api.open-meteo.com/v1/"));
+
 
 var app = builder.Build();
 
@@ -78,7 +82,7 @@ using (var scope = app.Services.CreateScope())
 {
 	var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 	await db.Database.MigrateAsync();
-	
+
 	var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
 	await RoleSeeder.SeedRolesAsync(roleManager);
 }
@@ -87,15 +91,15 @@ ILoggerFactory loggerFactory = LoggerFactory.Create(builder => builder.AddConsol
 
 if (app.Environment.IsDevelopment())
 {
-    app.UseSwagger();
-    app.UseSwaggerUI();
-    
-    // Dev only db check endpoint
-    app.MapGet("/health/db", async (AppDbContext db) =>
-	    await db.Database.CanConnectAsync()
-		    ? Results.Ok("Database reachable")
-		    : Results.Problem("Database not reachable"));
-    
+	app.UseSwagger();
+	app.UseSwaggerUI();
+
+	// Dev only db check endpoint
+	app.MapGet("/health/db", async (AppDbContext db) =>
+		await db.Database.CanConnectAsync()
+			? Results.Ok("Database reachable")
+			: Results.Problem("Database not reachable"));
+
 	app.MapGet("/test", (UrbanApiPoller poller) => poller.Latest.Values);
 }
 
@@ -106,5 +110,8 @@ app.MapGet("/devices/latest", (UrbanApiPoller poller) => poller.Latest.Values);
 
 app.MapGet("/devices/{deviceId}/telemetry", (string deviceId, UrbanApiPoller poller) =>
 	poller.Telemetry.TryGetValue(deviceId, out var history) ? Results.Ok(history) : Results.NotFound());
+
+// Buitenweer (Open-Meteo): /weather en /weather/history
+app.MapWeatherEndpoints();
 
 app.Run();
