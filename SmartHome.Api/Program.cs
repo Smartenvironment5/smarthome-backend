@@ -66,6 +66,10 @@ builder.Services.AddHttpClient<UrbanApiClient>(options =>
 builder.Services.AddSingleton<UrbanApiPoller>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<UrbanApiPoller>());
 
+// Weer-API (Open-Meteo): gratis, geen key nodig
+builder.Services.AddHttpClient("weer", c =>
+	c.BaseAddress = new Uri("https://api.open-meteo.com/v1/"));
+
 
 var app = builder.Build();
 
@@ -106,5 +110,8 @@ app.MapGet("/devices/latest", (UrbanApiPoller poller) => poller.Latest.Values);
 
 app.MapGet("/devices/{deviceId}/telemetry", (string deviceId, UrbanApiPoller poller) =>
 	poller.Telemetry.TryGetValue(deviceId, out var history) ? Results.Ok(history) : Results.NotFound());
+
+// Buitenweer (Open-Meteo): /weather en /weather/history
+app.MapWeatherEndpoints();
 
 app.Run();
