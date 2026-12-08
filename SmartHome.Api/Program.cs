@@ -82,7 +82,7 @@ using (var scope = app.Services.CreateScope())
 {
 	var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 	await db.Database.MigrateAsync();
-
+	
 	var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
 	await RoleSeeder.SeedRolesAsync(roleManager);
 }
@@ -91,15 +91,15 @@ ILoggerFactory loggerFactory = LoggerFactory.Create(builder => builder.AddConsol
 
 if (app.Environment.IsDevelopment())
 {
-	app.UseSwagger();
-	app.UseSwaggerUI();
-
-	// Dev only db check endpoint
-	app.MapGet("/health/db", async (AppDbContext db) =>
-		await db.Database.CanConnectAsync()
-			? Results.Ok("Database reachable")
-			: Results.Problem("Database not reachable"));
-
+    app.UseSwagger();
+    app.UseSwaggerUI();
+    
+    // Dev only db check endpoint
+    app.MapGet("/health/db", async (AppDbContext db) =>
+	    await db.Database.CanConnectAsync()
+		    ? Results.Ok("Database reachable")
+		    : Results.Problem("Database not reachable"));
+    
 	app.MapGet("/test", (UrbanApiPoller poller) => poller.Latest.Values);
 }
 
